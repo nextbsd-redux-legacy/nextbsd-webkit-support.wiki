@@ -45,7 +45,7 @@ cmake /path/to/WebKit -G Ninja -DPORT=GTK -DCMAKE_BUILD_TYPE=Release \
 
 ---
 
-## Must vendor in nextbsd-webkit-support
+## Must be added to nextbsd-webkit-support (library deps only)
 
 | Dep | Required version | Used for | Status |
 |---|---|---|---|
@@ -54,12 +54,20 @@ cmake /path/to/WebKit -G Ninja -DPORT=GTK -DCMAKE_BUILD_TYPE=Release \
 | **libgpg-error** | any | Dependency of libgcrypt | ❌ not installed |
 | **libgcrypt** | ≥ 1.7.0 | Crypto (WebCrypto API) | ❌ not installed |
 | **libtasn1** | any | ASN.1 parsing (TLS cert) | ❌ not installed |
-| **gperf** | any | Build tool — perfect hash for CSS property lookup | ❌ not installed |
-| **unifdef** | any | Build tool — conditional include stripping | ❌ not installed |
-| **Ruby** | ≥ 2.6 | Build tool — WebIDL code generation (essential, cannot skip) | ❌ not installed |
-| **Python 3** | ≥ 3.9 | Build tool — WebKit build scripts | ❌ not installed |
-| **Perl (full)** | ≥ 5.10 | Build tool — needs `FindBin`, `JSON::PP` etc. | ⚠️ binary present but incomplete |
-| **cmake platform stubs** | — | `Platform/NextBSD.cmake` and companions copied from FreeBSD definitions | ✅ added to XPS manually; must ship |
+
+## Must be added to nextbsd-toolchain (build tools + platform)
+
+Build tools are general-purpose — any cmake-based project on NextBSD needs them, not just WebKit.
+
+| Dep | Required version | Used for | Status |
+|---|---|---|---|
+| **ninja** | any | Build system (GTK port requires it; faster than gmake for large trees) | ⚠️ built from source on XPS; not in toolchain pkg yet |
+| **gperf** | any | Perfect hash generator — CSS property lookup tables | ❌ not installed |
+| **unifdef** | any | Conditional include stripping during header install | ❌ not installed |
+| **Ruby** | ≥ 2.6 | WebIDL code generation (essential, cannot skip) | ❌ not installed |
+| **Python 3** | ≥ 3.9 | WebKit build scripts | ❌ not installed |
+| **Perl (full)** | ≥ 5.10 | Build scripts — needs `FindBin`, `JSON::PP` and other core modules | ⚠️ binary present but stripped of standard modules |
+| **cmake Platform/NextBSD stubs** | — | `Platform/NextBSD.cmake` + Clang/Initialize/Determine-CXX variants, mirroring FreeBSD | ✅ added to XPS manually; must be patched into toolchain cmake |
 
 ---
 
